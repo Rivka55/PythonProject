@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <title>בחר תפקיד</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: white;
+            padding: 2rem 3rem;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        label {
+            margin-left: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        select {
+            width: 100%;
+            padding: 0.4rem;
+            font-size: 1rem;
+        }
+
+        button {
+            margin-top: 1rem;
+            padding: 0.6rem 1.2rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 5px;
+            background-color: #007BFF;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>בחר תפקיד</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- תפקיד -->
+        <div>
+            <input type="radio" id="manager" name="role" value="manager" required>
+            <label for="manager">מנהל</label>
+        </div>
+
+        <div>
+            <input type="radio" id="employee" name="role" value="employee">
+            <label for="employee">עובד</label>
+        </div>
+
+        <!-- צוות -->
+        <div>
+            <label>בחר צוות:</label>
+            <select name="team" required>
+
+                <option value="צוות פיתוח">צוות פיתוח </option>
+                <option value="צוות בדיקות תוכנה">צוות בדיקות תוכנה </option>
+                <option value="צוות ניתוח מערכות">צוות ניתוח מערכות </option>
+            </select>
+        </div>
+
+        <button type="submit">המשך</button>
+    </form>
+</div>
+</body>
+</html>

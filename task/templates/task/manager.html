@@ -1,0 +1,175 @@
+
+
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <title>ניהול משימות - מנהל</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #007BFF;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 1rem;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            margin-top: 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #f0f0f0;
+        }
+        .status-new { color: #007BFF; font-weight: bold; }
+        .status-in-progress { color: #fd7e14; font-weight: bold; }
+        .status-completed { color: #28a745; font-weight: bold; }
+        form {
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        input, select, textarea {
+            padding: 0.5rem;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 100%;
+        }
+        button {
+            padding: 0.6rem 1rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 5px;
+            background-color: #007BFF;
+            color: white;
+            cursor: pointer;
+        }
+        button.delete {
+            background-color: #dc3545;
+        }
+        button.edit {
+            background-color: #ffc107;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>ניהול משימות - מנהל</h1>
+</header>
+
+<main>
+    <h2>רשימת משימות</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>שם המשימה</th>
+            <th>תיאור</th>
+            <th>תאריך יעד</th>
+            <th>סטטוס</th>
+            <th>מבצע</th>
+            <th>צוות</th>
+            <th>פעולות</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for task in tasks %}
+            <tr>
+                <td>{{ task.title }}</td>
+                <td>{{ task.description }}</td>
+                <td>{{ task.due_date }}</td>
+                <td>
+                    {% if task.status == "חדש" %}
+                        <span class="status-new">{{ task.status }}</span>
+                    {% elif task.status == "בתהליך" %}
+                        <span class="status-in-progress">{{ task.status }}</span>
+                    {% elif task.status == "הושלם" %}
+                        <span class="status-completed">{{ task.status }}</span>
+                    {% else %}
+                        {{ task.status }}
+                    {% endif %}
+                </td>
+                <td>
+                    {% if task.assigned_to %}
+                        {{ task.assigned_to.username }}
+                    {% else %}
+                        <span style="color:red;">לא משויך</span>
+                    {% endif %}
+                </td>
+                <td>{{ task.team }}</td>
+                <td>
+                    {% if not task.assigned_to %}
+                        <form method="post" action="{% url 'task:task_delete' task.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="delete">מחק</button>
+                        </form>
+                        <a href="{% url 'task:task_edit' task.id %}"><button class="edit">ערוך</button></a>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7">אין משימות</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>הוספת משימה חדשה</h2>
+    <form method="post" action="{% url 'task:task_add' %}">
+        {% csrf_token %}
+        <input type="text" name="title" placeholder="שם המשימה" required>
+        <textarea name="description" placeholder="תיאור המשימה" rows="3" required></textarea>
+        <input type="date" name="due_date" required>
+
+        <!-- רשימה נפתחת של צוותים -->
+<!--        <select name="team" required>-->
+<!--            <option value="">בחר צוות</option>-->
+<!--            <option value="צוות א">צוות א</option>-->
+<!--            <option value="צוות ב">צוות ב</option>-->
+<!--            <option value="צוות ג">צוות ג</option>-->
+<!--        </select>-->
+<select name="team" readonly>
+    <option value="{{ team }}" selected>{{ team }}</option>
+</select>
+        <select name="assigned_to">
+            <option value="">בחר מבצע (לא חובה)</option>
+            {% for user in employees %}
+                <option value="{{ user.id }}">{{ user.username }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">הוסף משימה</button>
+    </form>
+</main>\
+ <a href="/accounts/register/">
+    <button type="button">מעולה בהצלחה במשימה 🏠 </button>
+ </a>
+</body>
+
+
+</html>
+

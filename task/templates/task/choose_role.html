@@ -1,0 +1,6 @@
+<form method="post">
+    {% csrf_token %}
+    <input type="radio" name="role" value="manager" required> מנהל
+    <input type="radio" name="role" value="employee"> עובד
+    <button type="submit">המשך</button>
+</form>

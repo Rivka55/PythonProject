@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <title>ניהול משימות - עובד</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #28a745;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 1rem;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #f0f0f0;
+        }
+        .status-new { color: #007BFF; font-weight: bold; }
+        .status-in-progress { color: #fd7e14; font-weight: bold; }
+        .status-completed { color: #28a745; font-weight: bold; }
+        select, button {
+            padding: 0.4rem;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>ניהול משימות – עובד</h1>
+    <p>צוות: {{ team }}</p>
+</header>
+
+<main>
+    <h2>משימות הצוות שלי</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>שם המשימה</th>
+                <th>תיאור</th>
+                <th>תאריך יעד</th>
+                <th>סטטוס</th>
+                <th>מבצע</th>
+                <th>פעולות</th>
+            </tr>
+        </thead>
+        <tbody>
+
+        {% for task in tasks %}
+            <tr>
+                <td>{{ task.title }}</td>
+                <td>{{ task.description }}</td>
+                <td>{{ task.due_date }}</td>
+                <td>
+                    {% if task.status == "חדש" %}
+                        <span class="status-new">{{ task.status }}</span>
+                    {% elif task.status == "בתהליך" %}
+                        <span class="status-in-progress">{{ task.status }}</span>
+                    {% elif task.status == "הושלם" %}
+                        <span class="status-completed">{{ task.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if task.assigned_to %}
+                        {{ task.assigned_to.username }}
+                    {% else %}
+                        <span style="color:red;">לא משויך</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if not task.assigned_to %}
+                        <form method="post" action="{% url 'task:assign_to_me' task.id %}">
+                            {% csrf_token %}
+                            <button type="submit">קח משימה</button>
+                        </form>
+                    {% elif task.assigned_to == request.user %}
+                      <form method="post" action="{% url 'task:update_status' task.id %}">
+    {% csrf_token %}
+    <select name="status" onchange="this.form.submit()">
+        <option value="בתהליך" {% if task.status == "בתהליך" %}selected{% endif %}>
+            בתהליך
+        </option>
+        <option value="הושלם" {% if task.status == "הושלם" %}selected{% endif %}>
+            הושלם
+        </option>
+    </select>
+</form>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">אין משימות לצוות שלך</td>
+            </tr>
+        {% endfor %}
+
+        </tbody>
+    </table>
+
+
+
+
+</main>
+ <a href="/accounts/register/">
+    <button type="button">מעולה בהצלחה במשימה 🏠 </button>
+ </a>
+</body>
+</html>
